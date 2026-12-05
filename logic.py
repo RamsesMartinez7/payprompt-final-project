@@ -4,7 +4,7 @@ import os
 import re
 from datetime import date, datetime
 
-LATE_FEE_MONTHLY_PERCENT = float(os.environ.get("LATE_FEE_MONTHLY_PERCENT", "1.5"))
+LATE_FEE_MONTHLY_PERCENT = float(os.environ.get("LATE_FEE_MONTHLY_PERCENT", "3.5"))
 CURRENCIES = ["USD", "EUR", "GBP", "CAD", "AUD", "MXN"]
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
