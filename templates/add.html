@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit invoice' if editing else 'Add invoice' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit' if editing else 'Add' }} an invoice</h1>
+<form id="invoice-form" method="post" class="form" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% macro err(f) %}<span class="field-error" data-for="{{ f }}">{{ errors.get(f, '') }}</span>{% endmacro %}
+
+  <label>Client name
+    <input name="client_name" maxlength="100" value="{{ form.get('client_name', '') }}">{{ err('client_name') }}</label>
+  <label>Client email (optional)
+    <input name="client_email" type="email" maxlength="120" value="{{ form.get('client_email', '') }}">{{ err('client_email') }}</label>
+  <label>Invoice number
+    <input name="invoice_number" maxlength="30" value="{{ form.get('invoice_number', '') }}">{{ err('invoice_number') }}</label>
+  <div class="row">
+    <label>Amount
+      <input name="amount" inputmode="decimal" value="{{ form.get('amount', '') }}">{{ err('amount') }}</label>
+    <label>Currency
+      <select name="currency">
+        {% for c in currencies %}<option {{ 'selected' if form.get('currency', home_currency) == c }}>{{ c }}</option>{% endfor %}
+      </select>{{ err('currency') }}</label>
+  </div>
+  <label>Due date
+    <input name="due_date" type="date" value="{{ form.get('due_date', '') }}">{{ err('due_date') }}</label>
+  <button class="btn" type="submit">{{ 'Save changes' if editing else 'Save invoice' }}</button>
+</form>
+{% endblock %}

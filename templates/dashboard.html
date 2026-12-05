@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Who owes you money?</h1>
+<section class="cards">
+  <div class="card"><span class="label">Outstanding ({{ home_currency }})</span>
+    <strong>{{ "{:,.2f}".format(summary.outstanding) }}</strong></div>
+  <div class="card danger"><span class="label">Overdue ({{ summary.overdue_count }})</span>
+    <strong>{{ "{:,.2f}".format(summary.overdue) }}</strong></div>
+  <div class="card"><span class="label">Late fees accrued</span>
+    <strong>{{ "{:,.2f}".format(summary.fees) }}</strong></div>
+</section>
+{% if summary.fx_missing %}
+<div class="alert warning">Exchange rates are unavailable right now, so foreign-currency invoices are left out of the totals above.</div>
+{% endif %}
+
+{% if invoices %}
+<table class="invoices">
+  <thead><tr><th>Client</th><th>Amount</th><th>Due</th><th>Status</th><th>Late fee</th><th>Total due</th><th>Reminders</th><th></th></tr></thead>
+  <tbody>
+  {% for inv in invoices %}
+    <tr class="{{ 'is-paid' if inv.status == 'paid' }}">
+      <td data-label="Client">{{ inv.client_name }}<small>#{{ inv.invoice_number }}</small></td>
+      <td data-label="Amount">{{ "{:,.2f}".format(inv.amount) }} {{ inv.currency }}</td>
+      <td data-label="Due">{{ inv.due_date }}</td>
+      <td data-label="Status"><span class="badge {{ inv.badge }}">{{ inv.bucket }}</span></td>
+      <td data-label="Late fee">{{ "{:,.2f}".format(inv.fee) }}</td>
+      <td data-label="Total due">{{ "{:,.2f}".format(inv.total_due) }} {% if inv.currency != home_currency and inv.home_total is not none and inv.status == 'unpaid' %}
+        <small>≈ {{ "{:,.2f}".format(inv.home_total) }} {{ home_currency }}</small>
+        {% endif %}  
+      </td>
+      <td data-label="Reminders">{{ inv.reminders_sent }}</td>
+      <td data-label="Actions" class="actions">
+        {% if inv.status == 'unpaid' %}
+        <button type="button" class="btn small reminder-btn" data-id="{{ inv.id }}" data-client="{{ inv.client_name }}">Draft reminder</button>
+        <a class="btn small ghost" href="{{ url_for('edit_invoice', invoice_id=inv.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('mark_paid', invoice_id=inv.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn small ghost">Mark paid</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty"><p>No invoices yet.</p><a class="btn" href="{{ url_for('add_invoice') }}">Add your first invoice</a></div>
+{% endif %}
+
+<dialog id="reminder-dialog">
+  <h2 id="dlg-title">Reminder</h2>
+  <p id="dlg-status" class="muted"></p>
+  <textarea id="dlg-text" rows="12"></textarea>
+  <div class="dlg-actions">
+    <button type="button" id="dlg-copy" class="btn">Copy</button>
+    <button type="button" id="dlg-close" class="btn ghost">Close</button>
+  </div>
+</dialog>
+{% endblock %}
